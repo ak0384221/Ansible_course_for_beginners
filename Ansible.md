@@ -1,7 +1,5 @@
 # Ansible Revision Course and Playbook YAML Masterclass
 
-For Ayaan · the concept lessons of the Nana DevOps Bootcamp Ansible module, projects left out
-
 ## The journey
 
 We start with one server and no Ansible knowledge. Every new idea appears only when the previous step causes a problem. Each step follows the same pattern: the problem, the solution, the syntax, and what still hurts.
