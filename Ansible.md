@@ -1,5 +1,7 @@
 # Ansible Revision Course and Playbook YAML Masterclass
 
+For Ayaan · the concept lessons of the Nana DevOps Bootcamp Ansible module, projects left out
+
 ## The journey
 
 We start with one server and no Ansible knowledge. Every new idea appears only when the previous step causes a problem. Each step follows the same pattern: the problem, the solution, the syntax, and what still hurts.
@@ -860,6 +862,49 @@ Add this task under `tasks:`, after the install:
 **Check it.** `curl http://203.0.113.10` now shows your heading.
 
 **What is still missing.** The page is yours, but nginx’s own behaviour, such as which port it uses, is still the default.
+
+### Before Version 5: how nginx works
+
+**What is nginx?** A web server. A browser asks for a page, and nginx finds the file and sends it back.
+
+**It uses two different places on the server:**
+
+| Path | What lives there |
+| --- | --- |
+| `/etc/nginx/sites-available/default` | **Settings:** which port to wait on, which folder has the pages |
+| `/var/www/html/` | **Web pages**, such as `index.html` |
+
+nginx reads the settings, and the `root` line tells it where the pages are:
+
+```nginx
+server {
+    listen 80;              # the port
+    root /var/www/html;     # the folder with the pages
+    index index.html;       # the page shown first
+}
+```
+
+**What does the Ansible task do?**
+
+```yaml
+- name: Configure how nginx serves the site
+  ansible.builtin.template:
+    src: site.conf.j2                          # my file, on my PC
+    dest: /etc/nginx/sites-available/default   # the server's settings file
+    mode: "0644"                               # owner edits, others only read
+  notify: Reload nginx
+```
+
+`site.conf.j2` is a config file I write myself. I can name it anything, as long as `src` matches. Its content must be valid nginx settings.
+
+**Ansible does not watch files.** It acts only when I run the playbook:
+
+1. It fills the blanks in my file.
+2. It compares the result with the file on the server.
+3. **Same:** nothing happens (`ok`).
+4. **Different:** it replaces the server's file (`changed`) and notifies the handler.
+
+The handler then reloads nginx, so the new settings take effect. It runs after the other tasks have finished.
 
 ### Version 5: one config file, different values
 
